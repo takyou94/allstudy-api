@@ -1,2 +1,41 @@
+#####################
+# OS / 기타
+#####################
 target/
 .DS_Store
+.idea/
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
+*.iws
+*.iml
+*.ipr
+
+#####################
+# Eclipse
+#####################
+.metadata/
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+
+#####################
+# test
+#####################
+/src/test
+
+#####################
+# .env 파일
+#####################
+.env*
+
+#####################
+# Local log output
+#####################
+log/
