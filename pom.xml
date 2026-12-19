@@ -13,14 +13,37 @@
     <java.version>21</java.version>
   </properties>
   <dependencies>
+    <!-- REST API 구축과 내장 톰캣(Tomcat) 서버 실행을 담당하는 웹 개발 핵심 라이브러리 -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-webmvc</artifactId>
+      <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
-    <!-- /actuator/health 프로브 응답용 추가 -->
+
+    <!-- 서버 상태나 DB 연결 상태를 /actuator/health 주소로 실시간 모니터링하고 헬스 체크할 때 사용 -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+
+    <!-- JPA 대신 순수 SQL 실행을 위한 JDBC 스타터
+         JdbcClient 등을 통해 Java에서 직접 작성한 Native SQL을 실행하고 결과를 객체로 매핑해 주는 도구 -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-jdbc</artifactId>
+    </dependency>
+
+    <!-- PostgreSQL JDBC 드라이버
+         Java 애플리케이션이 PostgreSQL 데이터베이스와 통신할 수 있게 해주는 전용 연결 드라이버 -->
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <optional>true</optional>
     </dependency>
   </dependencies>
   <build>

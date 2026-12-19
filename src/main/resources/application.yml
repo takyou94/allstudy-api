@@ -1,2 +1,22 @@
 server:
-  port: 8090
+  port: 8080
+
+spring:
+  application:
+    name: all-study
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+# Actuator 헬스 체크용 설정 (앞서 추가하신 의존성 활용)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
