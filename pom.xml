@@ -6,9 +6,11 @@
     <artifactId>spring-boot-starter-parent</artifactId>
     <version>4.2.0</version>
   </parent>
-  <groupId>com.example</groupId>
-  <artifactId>backend-api</artifactId>
-  <version>0.0.1</version>
+  <groupId>com.allstudy</groupId>
+  <artifactId>allstudy-api</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <name>allstudy-api</name>
+  <description>All-Study Backend API Server</description>
   <properties>
     <java.version>21</java.version>
   </properties>
@@ -40,6 +42,20 @@
       <scope>runtime</scope>
     </dependency>
 
+    <!-- application.yml 내 DB 계정·비밀번호 등 민감한 설정값을 AES-256으로 암호화/복호화할 때 사용 -->
+    <dependency>
+      <groupId>com.github.ulisesbocchio</groupId>
+      <artifactId>jasypt-spring-boot-starter</artifactId>
+      <version>6.0.0</version>
+    </dependency>
+
+    <!-- JUnit 5 기반 단위 테스트 및 Jasypt 암호화 문자열 추출 테스트 실행을 위한 라이브러리 -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
@@ -47,7 +63,8 @@
     </dependency>
   </dependencies>
   <build>
-    <finalName>backend-api</finalName>
+    <!-- 빌드 시 생성되는 jar 파일명: allstudy-api.jar -->
+    <finalName>allstudy-api</finalName>
     <plugins>
       <plugin>
         <groupId>org.springframework.boot</groupId>

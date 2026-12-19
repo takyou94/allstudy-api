@@ -20,3 +20,8 @@ management:
   endpoint:
     health:
       show-details: always
+
+
+banner:
+  lavender: "\u001b[38;5;183m"
+  soft-purple: "\u001b[38;5;147m"
