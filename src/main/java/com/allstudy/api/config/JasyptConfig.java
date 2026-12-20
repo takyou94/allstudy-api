@@ -15,7 +15,7 @@ import org.springframework.context.annotation.Configuration;
 public class JasyptConfig {
 
     @Bean("jasyptStringEncryptor")
-    public StringEncryptor stringEncryptor(@Value("${JASYPT_KEY}") String password) {
+    public StringEncryptor stringEncryptor(@Value("${JASYPT_ENCRYPTOR_PASSWORD}") String password) {
         PooledPBEStringEncryptor encryptor = new PooledPBEStringEncryptor();
         SimpleStringPBEConfig config = new SimpleStringPBEConfig();
 

@@ -11,6 +11,11 @@ spring:
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
+# Jasypt 환경변수 설정
+jasypt:
+  encryptor:
+    password: ${JASYPT_ENCRYPTOR_PASSWORD}
+
 # Actuator 헬스 체크용 설정 (앞서 추가하신 의존성 활용)
 management:
   endpoints:
