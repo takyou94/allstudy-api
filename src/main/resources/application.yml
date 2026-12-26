@@ -5,6 +5,11 @@ spring:
   application:
     name: all-study
 
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 60MB
+
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -26,6 +31,10 @@ management:
     health:
       show-details: always
 
+app:
+  media:
+    storage-dir: ${MEDIA_STORAGE_DIR:./local-media}
+    public-base-path: /media
 
 banner:
   lavender: "\u001b[38;5;183m"
