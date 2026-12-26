@@ -13,6 +13,8 @@
   <description>All-Study Backend API Server</description>
   <properties>
     <java.version>21</java.version>
+    <!-- CVE-2026-118028(CRITICAL) 취약점 해결을 위한 내장 톰캣 버전 상향 -->
+    <tomcat.version>11.0.29</tomcat.version>
   </properties>
   <dependencies>
     <!-- REST API 구축과 내장 톰캣(Tomcat) 서버 실행을 담당하는 웹 개발 핵심 라이브러리 -->
