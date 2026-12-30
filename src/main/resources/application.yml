@@ -46,6 +46,10 @@ app:
     storage-dir: ${MEDIA_STORAGE_DIR:./local-media}
     public-base-path: /media
 
+  # 구글 OAuth API
+  oauth:
+    google-client-id: ${GOOGLE_CLIENT_ID:}
+
 banner:
   lavender: "\u001b[38;5;183m"
   soft-purple: "\u001b[38;5;147m"

@@ -2,11 +2,7 @@ package com.allstudy.api.domain.auth.service;
 
 import com.allstudy.api.common.crypto.PiiCryptoService;
 import com.allstudy.api.common.util.MaskingUtil;
-import com.allstudy.api.domain.auth.dto.AuthResponse;
-import com.allstudy.api.domain.auth.dto.LoginRequest;
-import com.allstudy.api.domain.auth.dto.SignupRequest;
-import com.allstudy.api.domain.auth.dto.UserProfileResponse;
-import com.allstudy.api.domain.auth.dto.UserRow;
+import com.allstudy.api.domain.auth.dto.*;
 import com.allstudy.api.domain.auth.repository.AuthRepository;
 import com.allstudy.api.security.JwtTokenProvider;
 import com.allstudy.api.security.LoginUser;
@@ -16,6 +12,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import com.allstudy.api.domain.auth.dto.GoogleLoginRequest;
+import com.allstudy.api.domain.auth.service.GoogleTokenVerifier.VerifiedGoogleUser;
 
 import java.util.Locale;
 
@@ -41,6 +39,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final PiiCryptoService piiCryptoService;
+    private final GoogleTokenVerifier googleTokenVerifier;
 
     /**
      * 신규 로컬 회원을 등록하고 생성된 사용자 프로필 정보를 반환합니다.
@@ -197,5 +196,76 @@ public class AuthService {
                 row.roleCode(),
                 row.roleLevel()
         );
+    }
+
+    /******************************************************
+     * 구글 OAuth 계정 연동
+     *****************************************************/
+    /** 구글 로그인: ID Token 검증 -> 기존 연동 조회 / 이메일 자동 연동 / 신규 가입 -> JWT 발급 */
+    @Transactional
+    public AuthResponse loginWithGoogle(GoogleLoginRequest request) {
+        VerifiedGoogleUser googleUser = googleTokenVerifier.verify(request.idToken());
+        String email = normalizeEmail(googleUser.email());
+
+        UserRow user = authRepository.findByOAuth("GOOGLE", googleUser.sub())
+                .map(linked -> {
+                    ensureActive(linked);
+                    authRepository.updateLastLoginAt(linked.userId());
+                    return linked;
+                })
+                .orElseGet(() -> findAndLinkOrCreateGoogleUser(email, googleUser));
+
+        LoginUser loginUser = new LoginUser(
+                user.userId(),
+                user.email(),
+                user.nickname(),
+                user.roleCode(),
+                user.roleLevel()
+        );
+
+        String accessToken = jwtTokenProvider.createAccessToken(loginUser);
+
+        return new AuthResponse(accessToken, jwtTokenProvider.getAccessExpirationMs(), toProfile(user));
+    }
+
+    private UserRow findAndLinkOrCreateGoogleUser(String email, VerifiedGoogleUser googleUser) {
+        return authRepository.findByEmail(email)
+                .map(existing -> {
+                    ensureActive(existing);
+                    authRepository.insertOAuthAccount(existing.userId(), "GOOGLE", googleUser.sub());
+                    authRepository.updateLastLoginAt(existing.userId());
+                    return existing;
+                })
+                .orElseGet(() -> {
+                    String nickname = resolveGoogleNickname(googleUser.name(), email);
+                    String plainUserName = googleUser.name() == null ? null : truncateCodePoints(normalizeName(googleUser.name()), 50);
+                    String encryptedUserName = piiCryptoService.encrypt(plainUserName);
+                    String profileImage = googleUser.picture() == null ? null : truncateCodePoints(googleUser.picture(), 500);
+
+                    Long userId = authRepository.insertGoogleUser(email, encryptedUserName, nickname, profileImage);
+                    authRepository.insertOAuthAccount(userId, "GOOGLE", googleUser.sub());
+
+                    return authRepository.findById(userId)
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "구글 가입 정보 조회에 실패했습니다."));
+                });
+    }
+
+    private void ensureActive(UserRow user) {
+        if (!"ACTIVE".equals(user.accountStatus())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "사용이 제한되거나 탈퇴한 계정입니다.");
+        }
+    }
+
+    private String resolveGoogleNickname(String name, String email) {
+        String base = (name != null && !name.isBlank()) ? normalizeName(name) : email.split("@")[0];
+        return truncateCodePoints(base, 50);
+    }
+
+    private String truncateCodePoints(String value, int maxLength) {
+        int[] codePoints = value.codePoints().toArray();
+        if (codePoints.length <= maxLength) {
+            return value;
+        }
+        return new String(codePoints, 0, maxLength);
     }
 }

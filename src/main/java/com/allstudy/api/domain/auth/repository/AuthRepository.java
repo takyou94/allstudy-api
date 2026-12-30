@@ -173,4 +173,79 @@ public class AuthRepository {
                 .param("userId", userId)
                 .update();
     }
+
+    /******************************************************
+     * 구글 OAuth 계정 연동
+     *****************************************************/
+    /**
+     * 소셜 로그인 제공자({@code provider})와 고유 사용자 식별자({@code providerUserId})로 연동된 회원 정보 및 권한 레벨을 조회합니다.
+     */
+    public Optional<UserRow> findByOAuth(String provider, String providerUserId) {
+        return jdbcClient.sql("""
+                        SELECT u.user_id,
+                               u.email,
+                               u.password_hash,
+                               u.user_name,
+                               u.nickname,
+                               u.profile_image,
+                               u.postal_code,
+                               u.road_address,
+                               u.jibun_address,
+                               u.detail_address,
+                               u.role_code,
+                               r.role_level,
+                               u.account_status
+                          FROM allstudy.user_oauth_accounts oa
+                          JOIN allstudy.users u
+                            ON u.user_id = oa.user_id
+                          JOIN allstudy.roles r
+                            ON r.role_code = u.role_code
+                         WHERE oa.provider = :provider
+                           AND oa.provider_user_id = :providerUserId
+                        """)
+                .param("provider", provider)
+                .param("providerUserId", providerUserId)
+                .query(UserRow.class)
+                .optional();
+    }
+
+    /**
+     * 최초 구글 로그인 시 비밀번호 없이 일반 회원({@code ROLE_USER}) 계정을 신규 생성하고 발급된 {@code user_id}를 반환합니다.
+     */
+    public Long insertGoogleUser(String email, String encryptedUserName, String nickname, String profileImage) {
+        return jdbcClient.sql("""
+                        INSERT INTO allstudy.users (
+                            email, password_hash, user_name, nickname, profile_image,
+                            role_code, account_status, last_login_at
+                        ) VALUES (
+                            :email, NULL, :userName, :nickname, :profileImage,
+                            'ROLE_USER', 'ACTIVE', NOW()
+                        )
+                        RETURNING user_id
+                        """)
+                .param("email", email)
+                .param("userName", encryptedUserName, Types.VARCHAR)
+                .param("nickname", nickname)
+                .param("profileImage", profileImage, Types.VARCHAR)
+                .query(Long.class)
+                .single();
+    }
+
+    /**
+     * 회원 ID({@code userId})와 외부 소셜 계정 식별자를 매핑하여 저장하며, 이미 연동된 계정일 경우 중복 삽입을 무시합니다.
+     */
+    public void insertOAuthAccount(Long userId, String provider, String providerUserId) {
+        jdbcClient.sql("""
+                        INSERT INTO allstudy.user_oauth_accounts (
+                            user_id, provider, provider_user_id
+                        ) VALUES (
+                            :userId, :provider, :providerUserId
+                        )
+                        ON CONFLICT (provider, provider_user_id) DO NOTHING
+                        """)
+                .param("userId", userId)
+                .param("provider", provider)
+                .param("providerUserId", providerUserId)
+                .update();
+    }
 }

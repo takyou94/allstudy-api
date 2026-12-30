@@ -1,10 +1,7 @@
 package com.allstudy.api.domain.auth.controller;
 
 import com.allstudy.api.common.ApiResponse;
-import com.allstudy.api.domain.auth.dto.AuthResponse;
-import com.allstudy.api.domain.auth.dto.LoginRequest;
-import com.allstudy.api.domain.auth.dto.SignupRequest;
-import com.allstudy.api.domain.auth.dto.UserProfileResponse;
+import com.allstudy.api.domain.auth.dto.*;
 import com.allstudy.api.domain.auth.service.AuthService;
 import com.allstudy.api.security.LoginUser;
 import jakarta.validation.Valid;
@@ -37,5 +34,11 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다.");
         }
         return ApiResponse.ok(authService.getMe(loginUser.userId()));
+    }
+
+    /** 구글 로그인 -> Google ID Token 검증 후 자체 JWT AccessToken 발급 */
+    @PostMapping("/google")
+    public ApiResponse<AuthResponse> googleLogin(@Valid @RequestBody GoogleLoginRequest request) {
+        return ApiResponse.ok(authService.loginWithGoogle(request), "구글 로그인에 성공했습니다.");
     }
 }
