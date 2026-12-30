@@ -22,7 +22,7 @@ public class JasyptConfig {
         config.setPassword(password); // .env-dev에서 주입받을 마스터 비밀키
         config.setAlgorithm("PBEWITHHMACSHA512ANDAES_256"); // AES-256 알고리즘
         config.setKeyObtentionIterations("1000"); // 해싱 반복 횟수
-        config.setPoolSize("1"); // 인스턴스 풀 크기
+        config.setPoolSize("4"); // 인스턴스 풀 크기
         config.setProviderName("SunJCE");
         config.setSaltGenerator(new RandomSaltGenerator()); // 무작위 솔트 생성기
         config.setIvGenerator(new RandomIvGenerator()); // AES-256 필수 초기화 벡터(IV) 생성기

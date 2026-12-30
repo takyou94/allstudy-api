@@ -15,12 +15,45 @@
     <java.version>21</java.version>
     <!-- CVE-2026-118028(CRITICAL) 취약점 해결을 위한 내장 톰캣 버전 상향 -->
     <tomcat.version>11.0.29</tomcat.version>
+    <!-- JWT 생성 및 검증 라이브러리(jjwt) 버전 통일 -->
+    <jjwt.version>0.12.6</jjwt.version>
   </properties>
   <dependencies>
     <!-- REST API 구축과 내장 톰캣(Tomcat) 서버 실행을 담당하는 웹 개발 핵심 라이브러리 -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+
+    <!-- Spring Security: BCrypt 비밀번호 암호화, JWT 필터 체인, CORS 연동 -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+
+    <!-- 요청 DTO 유효성 검증(@Valid, @Email, @NotBlank, @Size 등) -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+
+    <!-- JWT AccessToken 발급·검증용 jjwt 3종 (api / impl / jackson) -->
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-api</artifactId>
+      <version>${jjwt.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-impl</artifactId>
+      <version>${jjwt.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-jackson</artifactId>
+      <version>${jjwt.version}</version>
+      <scope>runtime</scope>
     </dependency>
 
     <!-- 서버 상태나 DB 연결 상태를 /actuator/health 주소로 실시간 모니터링하고 헬스 체크할 때 사용 -->
